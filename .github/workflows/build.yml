@@ -1,0 +1,30 @@
+name: Build Kernel
+on: [workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install tools
+        run: sudo apt-get update && sudo apt-get install -y bc bison build-essential ccache curl flex git libssl-dev python3 wget zip
+      - name: Clone Clang & AnyKernel3
+        run: |
+          D="github.com"
+          C="kdrag0n/proton-clang"
+          A="osm0sis/AnyKernel3"
+          git clone --depth=1 "https://$D/$C.git" clang
+          git clone --depth=1 "https://$D/$A.git" anykernel
+          sed -i 's/do.devicecheck=1/do.devicecheck=0/g' anykernel/anykernel.sh
+      - name: Compile
+        run: |
+          export PATH="$PWD/clang/bin:$PATH"
+          make O=out ARCH=arm64 vendor/fog-perf_defconfig
+          make -j$(nproc) O=out ARCH=arm64 CC=clang CROSS_COMPILE=aarch64-linux-gnu- CROSS_COMPILE_ARM32=arm-linux-gnueabi- Image.gz-dtb
+      - name: Pack
+        run: |
+          cp out/arch/arm64/boot/Image.gz-dtb anykernel/
+          cd anykernel && zip -r9 ../Fog-Panic-Kernel.zip * -x .git README.md *placeholder
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Fog-Panic-Kernel
+          path: Fog-Panic-Kernel.zip
