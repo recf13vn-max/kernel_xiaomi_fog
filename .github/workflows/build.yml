@@ -17,7 +17,7 @@ jobs:
           sed -i 's/do.devicecheck=1/do.devicecheck=0/g' anykernel/anykernel.sh
       - name: Compile
         run: |
-          export PATH="$PWD/clang/bin:$PATH"
+          rm -f clang/bin/ld && export PATH="$PWD/clang/bin:$PATH"
           make O=out ARCH=arm64 HOSTCC=gcc HOSTLD=/usr/bin/ld vendor/fog-perf_defconfig
           make -j$(nproc) O=out ARCH=arm64 HOSTCC=gcc HOSTLD=/usr/bin/ld CC=clang LD=ld.lld CROSS_COMPILE=aarch64-linux-gnu- CROSS_COMPILE_ARM32=arm-linux-gnueabi- Image.gz-dtb
       - name: Pack
