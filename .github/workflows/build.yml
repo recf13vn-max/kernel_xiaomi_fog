@@ -18,8 +18,8 @@ jobs:
       - name: Compile
         run: |
           export PATH="$PWD/clang/bin:$PATH"
-          make O=out ARCH=arm64 vendor/fog-perf_defconfig
-          make -j$(nproc) O=out ARCH=arm64 CC=clang CROSS_COMPILE=aarch64-linux-gnu- CROSS_COMPILE_ARM32=arm-linux-gnueabi- Image.gz-dtb
+          make O=out ARCH=arm64 HOSTCC=gcc HOSTLD=/usr/bin/ld vendor/fog-perf_defconfig
+          make -j$(nproc) O=out ARCH=arm64 HOSTCC=gcc HOSTLD=/usr/bin/ld CC=clang LD=ld.lld CROSS_COMPILE=aarch64-linux-gnu- CROSS_COMPILE_ARM32=arm-linux-gnueabi- Image.gz-dtb
       - name: Pack
         run: |
           cp out/arch/arm64/boot/Image.gz-dtb anykernel/
